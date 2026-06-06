@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Workspace Product Tracker</title>
+    <!-- Tailwind CSS for modern layout -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts (Inter) -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome for standard system icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        darkBg: '#09090b',         // Pure dark base
+                        darkCard: '#18181b',       // Darker card/modal base
+                        darkBorder: '#27272a',     // Subtle border line color
+                        accentViolet: '#b4a2f8',   // Purple/Violet accent
+                        accentVioletHover: '#907ef0',
+                        textMuted: '#a1a1aa'       // Grayed text
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-darkBg text-white min-h-screen font-sans flex flex-col justify-between overflow-x-hidden select-none">
+
+    <!-- AUTHENTICATION CONTAINER (Account Creation / Login Toggle) -->
+    <div id="auth-screen" class="flex flex-col flex-1 items-center justify-center px-6 py-12">
+        <div class="w-full max-w-md bg-darkCard p-8 rounded-2xl border border-darkBorder shadow-2xl">
+            
+            <!-- Tab Selection Headers -->
+            <div class="flex border-b border-darkBorder mb-6">
+                <button onclick="switchAuthTab('signup')" id="tab-signup" class="flex-1 pb-3 text-sm font-semibold border-b-2 border-accentViolet text-white transition-all">
+                    Create Account
+                </button>
+                <button onclick="switchAuthTab('login')" id="tab-login" class="flex-1 pb-3 text-sm font-semibold border-b-2 border-transparent text-textMuted hover:text-white transition-all">
+                    Log In
+                </button>
+            </div>
+
+            <!-- 1. SIGN UP FORM (Default) -->
+            <div id="signup-container">
+                <div class="text-center mb-6">
+                    <div class="w-14 h-14 bg-accentViolet/10 text-accentViolet rounded-full flex items-center justify-center mx-auto mb-3">
+                        <i class="fa-solid fa-user-plus text-xl"></i>
+                    </div>
+                    <h2 class="text-xl font-bold tracking-tight text-white">Create New Workspace</h2>
+                    <p class="text-xs text-textMuted mt-1">Set up your username and password</p>
+                </div>
+
+                <form onsubmit="handleSignUp(event)" class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-textMuted mb-2">Choose Username</label>
+                        <input type="text" id="signup-username" required placeholder="e.g., VGTA6544"
+                            class="w-full bg-darkBg border border-darkBorder rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-accentViolet text-white">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-textMuted mb-2">Create Password</label>
+                        <input type="password" id="signup-password" required placeholder="Enter password"
+                            class="w-full bg-darkBg border border-darkBorder rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-accentViolet text-white">
+                    </div>
+                    <button type="submit" 
+                        class="w-full bg-accentViolet hover:bg-accentVioletHover text-darkBg font-bold py-3 px-4 rounded-xl text-sm transition-all shadow-lg mt-2">
+                        Create Account & Enter
+                    </button>
+                </form>
+            </div>
+
+            <!-- 2. LOGIN FORM -->
+            <div id="login-container" class="hidden">
+                <div class="text-center mb-6">
+                    <div class="w-14 h-14 bg-accentViolet/10 text-accentViolet rounded-full flex items-center justify-center mx-auto mb-3">
+                        <i class="fa-solid fa-lock text-xl"></i>
+                    </div>
+                    <h2 class="text-xl font-bold tracking-tight text-white">Welcome Back</h2>
+                    <p class="text-xs text-textMuted mt-1">Enter your registered workspace credentials</p>
+                </div>
+
+                <form onsubmit="handleLogin(event)" class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-textMuted mb-2">Username</label>
+                        <input type="text" id="login-username" required placeholder="Enter username"
+                            class="w-full bg-darkBg border border-darkBorder rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-accentViolet text-white">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-textMuted mb-2">Password</label>
+                        <input type="password" id="login-password" required placeholder="Enter password"
+                            class="w-full bg-darkBg border border-darkBorder rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-accentViolet text-white">
+                    </div>
+                    <button type="submit" 
+                        class="w-full bg-accentViolet hover:bg-accentVioletHover text-darkBg font-bold py-3 px-4 rounded-xl text-sm transition-all shadow-lg mt-2">
+                        Log In
+                    </button>
+                </form>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- MAIN APP CONTAINER (Hidden initially) -->
+    <div id="app-container" class="hidden flex-1 flex flex-col max-w-lg mx-auto w-full relative pb-24">
+        
+        <!-- Header -->
+        <header class="flex items-center justify-between px-6 pt-6 pb-4">
+            <div>
+                <h1 id="user-welcome" class="text-xl font-bold tracking-tight">Hello, VGTA6544!</h1>
+                <p class="text-xs text-textMuted mt-0.5">Regular Account Workspace</p>
+            </div>
+            <div class="flex items-center gap-2">
+                <button onclick="clearAllData()" class="w-10 h-10 bg-darkCard rounded-full border border-darkBorder flex items-center justify-center hover:bg-zinc-800 transition-all text-sm text-textMuted" title="Reset Workspace Items">
+                    <i class="fa-solid fa-arrow-rotate-right"></i>
+                </button>
+                <button onclick="handleLogOut()" class="w-10 h-10 bg-darkCard rounded-full border border-darkBorder flex items-center justify-center hover:bg-zinc-800 transition-all text-sm text-red-400" title="Sign Out">
+                    <i class="fa-solid fa-right-from-bracket"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- Search Bar -->
+        <div class="px-6 mb-6">
+            <div class="relative">
+                <input type="text" id="search-input" oninput="handleSearch()" placeholder="Search your dashboard"
+                    class="w-full bg-darkCard border border-darkBorder rounded-2xl py-3.5 pl-11 pr-4 text-sm text-white focus:outline-none focus:ring-2 focus:ring-accentViolet placeholder-textMuted">
+                <i class="fa-solid fa-magnifying-glass absolute left-4 top-4 text-textMuted text-sm"></i>
+            </div>
+        </div>
+
+        <!-- Metric Cards -->
+        <div class="grid grid-cols-3 gap-3 px-6 mb-8">
+            <!-- High Priority -->
+            <div class="bg-darkCard border border-darkBorder rounded-2xl p-4 text-center">
+                <div class="flex items-center justify-center gap-1.5 mb-1">
+                    <span class="w-2 h-2 rounded-full bg-red-500"></span>
+                    <span class="text-xs text-textMuted font-medium">High</span>
+                </div>
+                <h3 id="count-high" class="text-2xl font-bold">0</h3>
+            </div>
+            <!-- Medium Priority -->
+            <div class="bg-darkCard border border-darkBorder rounded-2xl p-4 text-center">
+                <div class="flex items-center justify-center gap-1.5 mb-1">
+                    <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+                    <span class="text-xs text-textMuted font-medium">Medium</span>
+                </div>
+                <h3 id="count-medium" class="text-2xl font-bold">0</h3>
+            </div>
+            <!-- Low Priority -->
+            <div class="bg-darkCard border border-darkBorder rounded-2xl p-4 text-center">
+                <div class="flex items-center justify-center gap-1.5 mb-1">
+                    <span class="w-2 h-2 rounded-full bg-green-500"></span>
+                    <span class="text-xs text-textMuted font-medium">Low</span>
+                </div>
+                <h3 id="count-low" class="text-2xl font-bold">0</h3>
+            </div>
+        </div>
+
+        <!-- Content Area: List View OR Empty State -->
+        <div class="flex-1 px-6">
+            <!-- Dynamic Product List Container -->
+            <div id="product-list" class="space-y-4 hidden pb-6">
+                <!-- Products dynamically rendered here -->
+            </div>
+
+            <!-- Empty State Illustration -->
+            <div id="empty-state" class="flex flex-col items-center justify-center py-12 text-center">
+                <!-- Custom SVG Palm Tree Island -->
+                <svg class="w-32 h-32 mb-4" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <ellipse cx="60" cy="95" rx="40" ry="12" fill="#2563eb" fill-opacity="0.3"/>
+                    <path d="M35 90 C 45 80, 75 80, 85 90 C 75 100, 45 100, 35 90 Z" fill="#eab308"/>
+                    <path d="M60 85 Q 52 55, 62 30" stroke="#92400e" stroke-width="4" stroke-linecap="round"/>
+                    <!-- Leaves -->
+                    <path d="M62 30 Q 75 25, 85 32" stroke="#22c55e" stroke-width="3" stroke-linecap="round"/>
+                    <path d="M62 30 Q 50 20, 40 25" stroke="#22c55e" stroke-width="3" stroke-linecap="round"/>
+                    <path d="M62 30 Q 70 40, 76 50" stroke="#15803d" stroke-width="3" stroke-linecap="round"/>
+                    <path d="M62 30 Q 52 40, 44 48" stroke="#15803d" stroke-width="3" stroke-linecap="round"/>
+                    <path d="M62 30 Q 62 15, 62 8" stroke="#22c55e" stroke-width="3" stroke-linecap="round"/>
+                    <circle cx="56" cy="34" r="3" fill="#78350f"/>
+                    <circle cx="64" cy="32" r="2.5" fill="#78350f"/>
+                </svg>
+                <h4 class="text-base font-bold text-white mb-1">No items matched research</h4>
+                <p class="text-xs text-textMuted max-w-xs leading-relaxed">
+                    Create tasks or update your active searches to sync views.
+                </p>
+            </div>
+        </div>
+
+        <!-- Floating Action Button (FAB) -->
+        <button onclick="openModal()" 
+            class="fixed bottom-24 right-6 md:absolute md:bottom-24 w-14 h-14 bg-[#d8b4fe] hover:bg-[#c084fc] text-darkBg rounded-full flex items-center justify-center shadow-lg transition-all transform hover:scale-105 z-40">
+            <i class="fa-solid fa-plus text-xl"></i>
+        </button>
+
+        <!-- Dynamic Bottom Navigation Bar -->
+        <footer class="fixed bottom-0 left-0 right-0 max-w-lg mx-auto bg-darkBg border-t border-darkBorder px-6 py-3 flex items-center justify-between z-40">
+            <!-- Workspace Button -->
+            <button class="flex flex-col items-center justify-center py-1 px-4 rounded-xl bg-zinc-800 text-white">
+                <i class="fa-solid fa-table-cells-large text-sm"></i>
+                <span class="text-[10px] font-bold mt-1">Workspace</span>
+            </button>
+            <!-- Alerts Button with Badge -->
+            <button class="flex flex-col items-center justify-center py-1 px-4 rounded-xl text-textMuted hover:text-white relative">
+                <i class="fa-solid fa-bell text-sm"></i>
+                <span class="text-[10px] font-medium mt-1">Alerts</span>
+                <span class="absolute top-0.5 right-4 bg-red-500 text-white text-[8px] font-bold px-1 rounded-full min-w-[12px] h-[12px] flex items-center justify-center">3</span>
+            </button>
+            <!-- Profile Button -->
+            <button class="flex flex-col items-center justify-center py-1 px-4 rounded-xl text-textMuted hover:text-white">
+                <i class="fa-solid fa-circle-user text-sm"></i>
+                <span class="text-[10px] font-medium mt-1">Profile</span>
+            </button>
+            <!-- Preferences Button -->
+            <button class="flex flex-col items-center justify-center py-1 px-4 rounded-xl text-textMuted hover:text-white">
+                <i class="fa-solid fa-sliders text-sm"></i>
+                <span class="text-[10px] font-medium mt-1">Preferences</span>
+            </button>
+        </footer>
+    </div>
+
+    <!-- 3. ADD WORKSPACE ITEM SHEET / OVERLAY -->
+    <div id="modal-overlay" class="hidden fixed inset-0 bg-black/70 backdrop-blur-sm flex items-end justify-center z-50 transition-opacity">
+        <div class="bg-darkCard border-t border-x border-darkBorder rounded-t-[32px] w-full max-w-lg p-6 space-y-5 shadow-2xl pb-10 max-h-[90vh] overflow-y-auto">
+            
+            <div class="flex items-center justify-between">
+                <h3 class="text-lg font-bold tracking-tight text-white">Create Workspace Item</h3>
+                <button onclick="closeModal()" class="text-textMuted hover:text-white p-1">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <form id="item-form" onsubmit="handleItemInsert(event)" class="space-y-4">
+                <!-- Task / Activity Name -->
+                <div>
+                    <input type="text" id="item-name" required placeholder="Task / Activity Name"
+                        class="w-full bg-zinc-900 border border-darkBorder rounded-xl px-4 py-3 text-sm text-white placeholder-textMuted focus:outline-none focus:ring-1 focus:ring-accentViolet">
+                </div>
+
+                <!-- Detailed Information -->
+                <div>
+                    <textarea id="item-details" required placeholder="Detailed information" rows="3"
+                        class="w-full bg-zinc-900 border border-darkBorder rounded-xl px-4 py-3 text-sm text-white placeholder-textMuted focus:outline-none focus:ring-1 focus:ring-accentViolet resize-none"></textarea>
+                </div>
+
+                <!-- Quantity & Price of Each Item -->
+                <div>
+                    <input type="text" id="item-rate" required placeholder="Quantity & Price of each item"
+                        class="w-full bg-zinc-900 border border-darkBorder rounded-xl px-4 py-3 text-sm text-white placeholder-textMuted focus:outline-none focus:ring-1 focus:ring-accentViolet">
+                </div>
+
+                <!-- Side-by-Side Dual Inputs -->
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <input type="number" id="item-stock" required min="1" placeholder="Items to Sell"
+                            class="w-full bg-zinc-900 border border-darkBorder rounded-xl px-4 py-3 text-sm text-white placeholder-textMuted focus:outline-none focus:ring-1 focus:ring-accentViolet">
+                    </div>
+                    <div>
+                        <input type="number" id="item-sold" required min="0" placeholder="Items Sold"
+                            class="w-full bg-zinc-900 border border-darkBorder rounded-xl px-4 py-3 text-sm text-white placeholder-textMuted focus:outline-none focus:ring-1 focus:ring-accentViolet">
+                    </div>
+                </div>
+
+                <!-- Category Association -->
+                <div>
+                    <label class="block text-xs font-semibold tracking-wider text-textMuted mb-2">Category Association</label>
+                    <div class="flex items-center gap-2">
+                        <button type="button" onclick="setCategory('Tech')" id="cat-Tech"
+                            class="category-pill border border-darkBorder px-4 py-1.5 rounded-full text-xs font-medium text-textMuted hover:text-white hover:border-zinc-500 transition-all">
+                            Tech
+                        </button>
+                        <button type="button" onclick="setCategory('Finance')" id="cat-Finance"
+                            class="category-pill border border-darkBorder px-4 py-1.5 rounded-full text-xs font-medium text-textMuted hover:text-white hover:border-zinc-500 transition-all">
+                            Finance
+                        </button>
+                        <button type="button" onclick="setCategory('Marketing')" id="cat-Marketing"
+                            class="category-pill border border-darkBorder px-4 py-1.5 rounded-full text-xs font-medium text-textMuted hover:text-white hover:border-zinc-500 transition-all">
+                            Marketing
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Priority Rank -->
+                <div>
+                    <label class="block text-xs font-semibold tracking-wider text-textMuted mb-2">Priority Rank</label>
+                    <div class="flex items-center gap-2">
+                        <button type="button" onclick="setPriority('High')" id="prio-High"
+                            class="priority-pill border border-darkBorder px-5 py-2 rounded-xl text-xs font-semibold text-textMuted hover:text-white hover:border-zinc-500 transition-all">
+                            High
+                        </button>
+                        <button type="button" onclick="setPriority('Medium')" id="prio-Medium"
+                            class="priority-pill border border-darkBorder px-5 py-2 rounded-xl text-xs font-semibold text-textMuted hover:text-white hover:border-zinc-500 transition-all">
+                            Medium
+                        </button>
+                        <button type="button" onclick="setPriority('Low')" id="prio-Low"
+                            class="priority-pill border border-darkBorder px-5 py-2 rounded-xl text-xs font-semibold text-textMuted hover:text-white hover:border-zinc-500 transition-all">
+                            Low
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Action Row -->
+                <div class="pt-4 flex items-center justify-between">
+                    <button type="button" onclick="closeModal()" 
+                        class="text-accentViolet hover:text-white text-sm font-semibold transition-all px-4 py-2">
+                        Cancel
+                    </button>
+                    <button type="submit" 
+                        class="bg-zinc-800 border border-darkBorder text-textMuted hover:text-white font-semibold py-2.5 px-6 rounded-2xl text-sm transition-all shadow-md">
+                        Insert Cache
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Database & Auth States
+        let workspaceItems = [];
+        let selectedCategory = '';
+        let selectedPriority = '';
+
+        window.onload = function() {
+            // Restore session state
+            const savedItems = localStorage.getItem("zia_workspace_data");
+            if (savedItems) {
+                try {
+                    workspaceItems = JSON.parse(savedItems);
+                } catch(e) {
+                    workspaceItems = [];
+                }
+            }
+            
+            const loggedIn = localStorage.getItem("zia_logged_in");
+            if (loggedIn === "true") {
+                showDashboard();
+            }
+        };
+
+        // Switch between Account Creation (Sign Up) and Log In tabs
+        function switchAuthTab(tab) {
+            const signupTab = document.getElementById("tab-signup");
+            const loginTab = document.getElementById("tab-login");
+            const signupContainer = document.getElementById("signup-container");
+            const loginContainer = document.getElementById("login-container");
+
+            if (tab === 'signup') {
+                signupTab.classList.add("border-accentViolet", "text-white");
+                signupTab.classList.remove("border-transparent", "text-textMuted");
+                loginTab.classList.add("border-transparent", "text-textMuted");
+                loginTab.classList.remove("border-accentViolet", "text-white");
+                
+                signupContainer.classList.remove("hidden");
+                loginContainer.classList.add("hidden");
+            } else {
+                loginTab.classList.add("border-accentViolet", "text-white");
+                loginTab.classList.remove("border-transparent", "text-textMuted");
+                signupTab.classList.add("border-transparent", "text-textMuted");
+                signupTab.classList.remove("border-accentViolet", "text-white");
+                
+                loginContainer.classList.remove("hidden");
+                signupContainer.classList.add("hidden");
+            }
+        }
+
+        // Handle Account Creation Form submission
+        function handleSignUp(event) {
+            event.preventDefault();
+            const username = document.getElementById("signup-username").value.trim();
+            const password = document.getElementById("signup-password").value;
+
+            if (username && password) {
+                // Register credentials in simulated DB (localStorage)
+                localStorage.setItem("zia_user_username", username);
+                localStorage.setItem("zia_user_password", password);
+                
+                // Set active log in session details
+                localStorage.setItem("zia_logged_in", "true");
+                localStorage.setItem("zia_username", username);
+                
+                showDashboard();
+            }
+        }
+
+        // Handle Log In Form submission
+        function handleLogin(event) {
+            event.preventDefault();
+            const username = document.getElementById("login-username").value.trim();
+            const password = document.getElementById("login-password").value;
+
+            const registeredUser = localStorage.getItem("zia_user_username");
+            const registeredPass = localStorage.getItem("zia_user_password");
+
+            // Simple validation check
+            if (registeredUser && registeredPass) {
+                if (username === registeredUser && password === registeredPass) {
+                    localStorage.setItem("zia_logged_in", "true");
+                    localStorage.setItem("zia_username", username);
+                    showDashboard();
+                } else {
+                    alert("Invalid username or password. Please try again.");
+                }
+            } else {
+                alert("No account registered on this device. Please use 'Create Account' first.");
+                switchAuthTab('signup');
+            }
+        }
+
+        // Log out clean-up
+        function handleLogOut() {
+            localStorage.removeItem("zia_logged_in");
+            localStorage.removeItem("zia_username");
+            
+            // Switch UI states
+            document.getElementById("app-container").classList.add("hidden");
+            document.getElementById("auth-screen").classList.remove("hidden");
+            
+            // Clear standard form values
+            document.getElementById("signup-username").value = "";
+            document.getElementById("signup-password").value = "";
+            document.getElementById("login-username").value = "";
+            document.getElementById("login-password").value = "";
+            switchAuthTab('signup');
+        }
+
+        function showDashboard() {
+            document.getElementById("auth-screen").classList.add("hidden");
+            const appContainer = document.getElementById("app-container");
+            appContainer.classList.remove("hidden");
+            
+            const savedUser = localStorage.getItem("zia_username") || "VGTA6544";
+            document.getElementById("user-welcome").innerText = `Hello, ${savedUser}!`;
+            
+            updateMetrics();
+            renderList();
+        }
+
+        // Search algorithm
+        function handleSearch() {
+            renderList();
+        }
+
+        // Priority pill toggle logic
+        function setPriority(priority) {
+            selectedPriority = priority;
+            document.querySelectorAll(".priority-pill").forEach(el => {
+                el.classList.remove("bg-zinc-700", "border-accentViolet", "text-white");
+                el.classList.add("text-textMuted", "border-darkBorder");
+            });
+            const activePill = document.getElementById(`prio-${priority}`);
+            if (activePill) {
+                activePill.classList.remove("text-textMuted", "border-darkBorder");
+                activePill.classList.add("bg-zinc-700", "border-accentViolet", "text-white");
+            }
+        }
+
+        // Category pill toggle logic
+        function setCategory(category) {
+            selectedCategory = category;
+            document.querySelectorAll(".category-pill").forEach(el => {
+                el.classList.remove("bg-zinc-700", "border-accentViolet", "text-white");
+                el.classList.add("text-textMuted", "border-darkBorder");
+            });
+            const activePill = document.getElementById(`cat-${category}`);
+            if (activePill) {
+                activePill.classList.remove("text-textMuted", "border-darkBorder");
+                activePill.classList.add("bg-zinc-700", "border-accentViolet", "text-white");
+            }
+        }
+
+        // Save data to localStorage
+        function saveWorkspaceData() {
+            localStorage.setItem("zia_workspace_data", JSON.stringify(workspaceItems));
+        }
+
+        // Update Dashboard Metrics dynamically
+        function updateMetrics() {
+            const highCount = workspaceItems.filter(item => item.priority === 'High').length;
+            const mediumCount = workspaceItems.filter(item => item.priority === 'Medium').length;
+            const lowCount = workspaceItems.filter(item => item.priority === 'Low').length;
+
+            document.getElementById("count-high").innerText = highCount;
+            document.getElementById("count-medium").innerText = mediumCount;
+            document.getElementById("count-low").innerText = lowCount;
+        }
+
+        // Render products / items
+        function renderList() {
+            const listContainer = document.getElementById("product-list");
+            const emptyState = document.getElementById("empty-state");
+            const searchQuery = document.getElementById("search-input").value.toLowerCase();
+
+            listContainer.innerHTML = "";
+            const filtered = workspaceItems.filter(item => 
+                item.name.toLowerCase().includes(searchQuery) || 
+                item.details.toLowerCase().includes(searchQuery)
+            );
+
+            if (filtered.length === 0) {
+                listContainer.classList.add("hidden");
+                emptyState.classList.remove("hidden");
+            } else {
+                emptyState.classList.add("hidden");
+                listContainer.classList.remove("hidden");
+
+                filtered.forEach(item => {
+                    const remaining = item.stock - item.sold;
+                    
+                    // Priority Indicator Dot
+                    let dotColor = "bg-green-500";
+                    if (item.priority === 'High') dotColor = "bg-red-500";
+                    else if (item.priority === 'Medium') dotColor = "bg-amber-500";
+
+                    const card = document.createElement("div");
+                    card.className = "bg-darkCard border border-darkBorder rounded-2xl p-5 space-y-3 relative hover:border-zinc-700 transition-all";
+                    card.innerHTML = `
+                        <div class="flex items-start justify-between">
+                            <div class="space-y-1">
+                                <div class="flex items-center gap-2">
+                                    <span class="w-2.5 h-2.5 rounded-full ${dotColor}"></span>
+                                    <h4 class="font-bold text-base text-white">${escapeHtml(item.name)}</h4>
+                                </div>
+                                <p class="text-xs text-textMuted leading-relaxed pr-8">${escapeHtml(item.details)}</p>
+                            </div>
+                            <button onclick="deleteItem('${item.id}')" class="text-textMuted hover:text-red-400 p-1.5 transition-colors absolute top-4 right-4">
+                                <i class="fa-solid fa-trash-can text-sm"></i>
+                            </button>
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-2 text-xs">
+                            <span class="bg-zinc-800 text-zinc-300 px-3 py-1 rounded-full border border-darkBorder font-medium">Rate: ${escapeHtml(item.rate)}</span>
+                            <span class="bg-zinc-800 text-zinc-300 px-3 py-1 rounded-full border border-darkBorder font-medium">Remaining: ${remaining} pc</span>
+                            <span class="bg-zinc-800 text-zinc-300 px-3 py-1 rounded-full border border-darkBorder font-medium">Sold: ${item.sold} pc</span>
+                        </div>
+
+                        <div class="pt-2 flex items-center justify-between border-t border-darkBorder/40">
+                            <span class="text-[10px] tracking-wider uppercase font-semibold text-accentViolet">${item.category || 'General'}</span>
+                            <button onclick="sellOne('${item.id}')" ${remaining <= 0 ? 'disabled' : ''} 
+                                class="px-4 py-1.5 rounded-xl bg-accentViolet/10 hover:bg-accentViolet/25 text-accentViolet text-xs font-bold transition-all disabled:opacity-30 disabled:pointer-events-none">
+                                <i class="fa-solid fa-cart-shopping mr-1"></i> Sell Piece
+                            </button>
+                        </div>
+                    `;
+                    listContainer.appendChild(card);
+                });
+            }
+        }
+
+        // Handle addition form submissions
+        function handleItemInsert(event) {
+            event.preventDefault();
+            const name = document.getElementById("item-name").value.trim();
+            const details = document.getElementById("item-details").value.trim();
+            const rate = docu
